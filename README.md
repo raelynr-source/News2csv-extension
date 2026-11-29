@@ -8,11 +8,6 @@ or other setup.
 (the latest version), then follow the [install steps](#install) for your
 browser.
 
-It's the browser version of
-[News2csv](https://github.com/raywalz/News2csv), a Python script that does the
-same searches from the command line. That script is a fork of
-[raelynr-source/News2csv](https://github.com/raelynr-source/News2csv).
-
 ## What it does
 
 Click the News2csv button in your browser's toolbar to open its page. Put your
