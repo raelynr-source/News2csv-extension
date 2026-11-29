@@ -103,13 +103,19 @@ async function searchWithRetries(settings, query, signal) {
 }
 
 async function downloadCsv(filename, rows, columns) {
-  const url = "data:text/csv;charset=utf-8," + encodeURIComponent(toCsv(rows, columns));
-  await chrome.downloads.download({
-    url,
-    filename,
-    conflictAction: "uniquify",
-    saveAs: false,
-  });
+  // A blob URL, not a data: URL, because Firefox refuses to download data: URLs.
+  const url = URL.createObjectURL(new Blob([toCsv(rows, columns)], { type: "text/csv;charset=utf-8" }));
+  try {
+    await chrome.downloads.download({
+      url,
+      filename,
+      conflictAction: "uniquify",
+      saveAs: false,
+    });
+  } finally {
+    // The browser reads the file right away; free the memory a bit later.
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }
 }
 
 function shuffled(list) {
