@@ -1,14 +1,10 @@
-import { RESULT_COLUMNS, monthStamp, safeFilename, searchNews, toCsv } from "./ddg.js";
+import { RESULT_COLUMNS, dateStamp, searchNews, toCsv } from "./ddg.js";
 
 const SETTINGS_KEY = "settings";
-const CACHE_PREFIX = "cache:";
-// Bump this to stop reusing results saved by an older version.
-const CACHE_VERSION = "ddg-news-ext-v1";
 
 const form = document.getElementById("form");
 const runButton = document.getElementById("run");
 const stopButton = document.getElementById("stop");
-const clearCacheButton = document.getElementById("clearCache");
 const log = document.getElementById("log");
 
 let controller = null;
@@ -28,10 +24,8 @@ function readForm() {
     sleepJitterSeconds: number("sleepJitterSeconds"),
     retries: Math.round(number("retries")),
     retryWaitSeconds: number("retryWaitSeconds"),
-    cacheTtlHours: number("cacheTtlHours"),
     continueOnError: data.has("continueOnError"),
     shuffle: data.has("shuffle"),
-    refresh: data.has("refresh"),
   };
 }
 
@@ -46,40 +40,6 @@ function fillForm(settings) {
 
 async function saveSettings() {
   await chrome.storage.local.set({ [SETTINGS_KEY]: readForm() });
-}
-
-// ---------- cache ----------
-
-function cacheKey(settings, query) {
-  const { maxResults, timelimit, region, safesearch } = settings;
-  return CACHE_PREFIX + JSON.stringify([CACHE_VERSION, query, maxResults, timelimit, region, safesearch]);
-}
-
-async function readCache(key, ttlHours) {
-  const { [key]: entry } = await chrome.storage.local.get(key);
-  if (!entry) return null;
-  if (Date.now() - entry.fetchedAt > ttlHours * 3600 * 1000) return null;
-  return entry.results;
-}
-
-async function writeCache(key, results) {
-  await chrome.storage.local.set({ [key]: { fetchedAt: Date.now(), results } });
-}
-
-async function pruneCache(ttlHours) {
-  const everything = await chrome.storage.local.get(null);
-  const cutoff = Date.now() - Math.max(ttlHours, 24) * 3600 * 1000;
-  const stale = Object.keys(everything).filter(
-    (key) => key.startsWith(CACHE_PREFIX) && !(everything[key]?.fetchedAt > cutoff),
-  );
-  if (stale.length) await chrome.storage.local.remove(stale);
-}
-
-async function clearCache() {
-  const everything = await chrome.storage.local.get(null);
-  const keys = Object.keys(everything).filter((key) => key.startsWith(CACHE_PREFIX));
-  await chrome.storage.local.remove(keys);
-  addLog(`Forgot ${keys.length} saved result${keys.length === 1 ? "" : "s"}.`);
 }
 
 // ---------- helpers ----------
@@ -146,7 +106,7 @@ async function downloadCsv(filename, rows, columns) {
   const url = "data:text/csv;charset=utf-8," + encodeURIComponent(toCsv(rows, columns));
   await chrome.downloads.download({
     url,
-    filename: `News2csv/${filename}`,
+    filename,
     conflictAction: "uniquify",
     saveAs: false,
   });
@@ -171,43 +131,35 @@ async function run(settings, signal) {
   }
   if (settings.shuffle) queries = shuffled(queries);
 
-  await pruneCache(settings.cacheTtlHours);
-  const filename = `${monthStamp()}_news2csv.csv`;
+  const filename = `${dateStamp()}_news2csv.csv`;
   const rows = [];
   let searched = 0;
   let skipped = 0;
 
   try {
     for (const [index, query] of queries.entries()) {
-      const key = cacheKey(settings, query);
-      let results = settings.refresh ? null : await readCache(key, settings.cacheTtlHours);
-      let madeRequest = false;
-
-      if (results) {
-        addLog(`Using saved results for: ${query}`);
-      } else {
-        addLog(`Searching: ${query}`);
-        try {
-          results = await searchWithRetries(settings, query, signal);
-          madeRequest = true;
-          await writeCache(key, results);
-        } catch (error) {
-          if (signal.aborted) throw error;
-          if (!settings.continueOnError) {
-            addLog(`Stopped: ${query} failed after retries. ${error.message}`, "error");
-            return;
-          }
-          addLog(`Skipped ${query} after retries: ${error.message}`, "error");
-          skipped++;
-          continue;
+      addLog(`Searching: ${query}`);
+      let results;
+      try {
+        results = await searchWithRetries(settings, query, signal);
+      } catch (error) {
+        if (signal.aborted) throw error;
+        if (!settings.continueOnError) {
+          addLog(`Stopped: ${query} failed after retries. ${error.message}`, "error");
+          return;
         }
+        addLog(`Skipped ${query} after retries: ${error.message}`, "error");
+        skipped++;
+        results = null;
       }
 
-      rows.push(...results.map((row) => ({ term: query, ...row })));
-      searched++;
-      addLog(`Found ${results.length} results for: ${query}`, "ok");
+      if (results) {
+        rows.push(...results.map((row) => ({ term: query, ...row })));
+        searched++;
+        addLog(`Found ${results.length} results for: ${query}`, "ok");
+      }
 
-      if (madeRequest && index < queries.length - 1) {
+      if (index < queries.length - 1) {
         const seconds = settings.sleepSeconds + Math.random() * settings.sleepJitterSeconds;
         await wait(seconds, signal, "Next search in");
       }
@@ -246,12 +198,14 @@ form.addEventListener("submit", async (event) => {
 });
 
 stopButton.addEventListener("click", () => controller?.abort(new Error("Stopped")));
-clearCacheButton.addEventListener("click", () => clearCache());
 form.addEventListener("change", () => saveSettings());
 
 window.addEventListener("beforeunload", (event) => {
   if (controller) event.preventDefault();
 });
 
-const { [SETTINGS_KEY]: saved } = await chrome.storage.local.get(SETTINGS_KEY);
-if (saved) fillForm(saved);
+const stored = await chrome.storage.local.get(null);
+if (stored[SETTINGS_KEY]) fillForm(stored[SETTINGS_KEY]);
+// Remove search results saved by earlier versions, which cached them.
+const oldCacheKeys = Object.keys(stored).filter((key) => key.startsWith("cache:"));
+if (oldCacheKeys.length) await chrome.storage.local.remove(oldCacheKeys);

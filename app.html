@@ -34,9 +34,6 @@
             <option value="">Any time</option>
           </select>
         </label>
-        <label>Region
-          <input type="text" name="region" value="us-en" size="8">
-        </label>
         <label>Safe search
           <select name="safesearch">
             <option value="off" selected>Off</option>
@@ -49,11 +46,14 @@
       <details>
         <summary>Advanced</summary>
         <div class="row">
+          <label>Region
+            <input type="text" name="region" value="us-en" size="8">
+          </label>
           <label>Pause between searches (seconds)
-            <input type="number" name="sleepSeconds" min="0" step="1" value="15">
+            <input type="number" name="sleepSeconds" min="0" step="1" value="0">
           </label>
           <label>Extra random pause, up to (seconds)
-            <input type="number" name="sleepJitterSeconds" min="0" step="1" value="15">
+            <input type="number" name="sleepJitterSeconds" min="0" step="1" value="0">
           </label>
           <label>Retries
             <input type="number" name="retries" min="0" max="10" value="3">
@@ -61,24 +61,19 @@
           <label>First retry wait (seconds)
             <input type="number" name="retryWaitSeconds" min="0" step="1" value="60">
           </label>
-          <label>Reuse results for (hours)
-            <input type="number" name="cacheTtlHours" min="0" step="1" value="24">
-          </label>
         </div>
         <label class="check"><input type="checkbox" name="continueOnError" checked> Skip a search that keeps failing instead of stopping</label>
         <label class="check"><input type="checkbox" name="shuffle"> Search in random order</label>
-        <label class="check"><input type="checkbox" name="refresh"> Ignore saved results and search again</label>
       </details>
 
       <div class="actions">
         <button type="submit" id="run">Run searches</button>
         <button type="button" id="stop" hidden>Stop</button>
-        <button type="button" id="clearCache" class="quiet">Forget saved results</button>
       </div>
     </form>
 
-    <p class="note">Keep this tab open until the run finishes. The CSV is saved to the
-      <b>News2csv</b> folder in your Downloads, with a <b>term</b> column
+    <p class="note">Keep this tab open until the run finishes. The CSV is saved to your
+      <b>Downloads</b> folder, with a <b>term</b> column
       showing which search found each result.</p>
 
     <ol id="log" aria-live="polite"></ol>

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { cleanText, extractVqd, normalizeResults, safeFilename, searchNews, toCsv } from "../ddg.js";
+import { cleanText, dateStamp, extractVqd, normalizeResults, safeFilename, searchNews, toCsv } from "../ddg.js";
 
 const RAW = [
   {
@@ -32,6 +32,11 @@ function fakeFetch(pages) {
 test("safeFilename", () => {
   assert.equal(safeFilename("'Data breach' AND 'Federal'"), "Data_breach_AND_Federal");
   assert.equal(safeFilename("!!!"), "duckduckgo_news");
+});
+
+test("dateStamp uses local YYYY-MM-DD", () => {
+  assert.equal(dateStamp(new Date(2026, 0, 5)), "2026-01-05");
+  assert.equal(dateStamp(new Date(2026, 10, 29, 23, 59)), "2026-11-29");
 });
 
 test("cleanText strips tags, decodes entities, collapses whitespace", () => {
