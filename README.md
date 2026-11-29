@@ -4,6 +4,10 @@ A browser extension that searches DuckDuckGo News and downloads every result in
 one CSV file. It works in Chrome, Brave, Edge and Firefox, and needs no Python
 or other setup.
 
+**[Download News2csv-extension.zip](https://github.com/raywalz/News2csv-extension/releases/latest/download/News2csv-extension.zip)**
+(the latest version), then follow the [install steps](#install) for your
+browser.
+
 It's the browser version of
 [News2csv](https://github.com/raywalz/News2csv), a Python script that does the
 same searches from the command line. That script is a fork of
@@ -37,39 +41,57 @@ By default it gets 25 results per search from the past month, doesn't wait
 between searches, and retries a failed search 3 times. If DuckDuckGo starts
 rate limiting you, add a pause between searches under **Advanced**.
 
-## Install in Chrome, Brave or Edge
+## Install
 
-1. Download this repository: select the green **Code** button, then
-   **Download ZIP**, and extract it. Or clone it with Git:
+First,
+[download News2csv-extension.zip](https://github.com/raywalz/News2csv-extension/releases/latest/download/News2csv-extension.zip)
+and unzip it. On a Mac, double-click it. On Windows, right-click it and select
+**Extract All**. You'll get a folder called `News2csv-extension`. Keep it
+somewhere you won't delete it, such as your Documents folder, because the
+browser loads the extension from that folder.
 
-   ```sh
-   git clone https://github.com/raywalz/News2csv-extension.git
-   ```
+### Chrome, Brave or Edge
 
-2. Open your browser's extensions page: `chrome://extensions`,
+1. Open your browser's extensions page: `chrome://extensions`,
    `brave://extensions` or `edge://extensions`.
-3. Turn on **Developer mode**.
-4. Select **Load unpacked** and choose the downloaded folder.
-5. Pin News2csv from the puzzle-piece menu, then click its button.
+2. Turn on **Developer mode**.
+3. Select **Load unpacked** and choose the `News2csv-extension` folder.
+4. Pin News2csv from the puzzle-piece menu, then click its button.
 
-The browser loads the extension from that folder, so don't move or delete it.
-After updating the files, click the reload arrow on the News2csv card.
+### Firefox
 
-## Install in Firefox
-
-You need Firefox 140 or newer. To try it:
+You need Firefox 140 or newer.
 
 1. Go to `about:debugging#/runtime/this-firefox`.
 2. Select **Load Temporary Add-on** and choose `manifest.json` in the
-   downloaded folder.
+   `News2csv-extension` folder.
 3. Click the News2csv button in the toolbar (it may be under the puzzle-piece
    menu).
 
 Firefox removes a temporary add-on when it restarts. To keep it installed,
-Mozilla has to sign it. Signing is free and can stay private: zip the files in
-this folder (not the folder itself), upload the zip at
-[addons.mozilla.org/developers](https://addons.mozilla.org/developers/) as
+Mozilla has to sign it. Signing is free and can stay private: upload
+`News2csv-extension.zip` as is at
+[addons.mozilla.org/developers](https://addons.mozilla.org/developers/), choose
 **On your own**, and install the signed `.xpi` file you get back.
+
+### Updating
+
+Download the new zip, unzip it, and replace the files in your
+`News2csv-extension` folder with the new ones. Then click the reload arrow on
+the News2csv card on your extensions page. Your searches and settings are kept.
+
+## Publishing a new version
+
+Change `"version"` in `manifest.json`, commit, then tag and push the same
+version:
+
+```sh
+git tag v0.2.0
+git push origin main v0.2.0
+```
+
+GitHub then runs the tests, builds `News2csv-extension.zip` and publishes it
+as the latest release, which the download links above always point to.
 
 ## Tests
 

@@ -1,0 +1,47 @@
+# Push a tag like v0.2.0 to publish a release with a ready-to-install zip.
+# The tag must match "version" in manifest.json.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run tests
+        run: node --test test/
+
+      - name: Check tag matches manifest version
+        run: |
+          version=$(node -p "require('./manifest.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match manifest version $version" >&2
+            exit 1
+          fi
+
+      - name: Build zip
+        # Files sit at the top of the zip, which is what Mozilla's signing
+        # expects. Unzipping it still gives a News2csv-extension folder.
+        run: |
+          zip -r -X News2csv-extension.zip \
+            manifest.json background.js app.html app.css app.js ddg.js fonts
+          unzip -l News2csv-extension.zip
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" News2csv-extension.zip \
+            --title "News2csv $GITHUB_REF_NAME" \
+            --notes "Download **News2csv-extension.zip** below, unzip it, and follow the install steps in the [README](https://github.com/${{ github.repository }}#install)."
