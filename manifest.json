@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "News2csv",
+  "version": "0.1.0",
+  "description": "Search DuckDuckGo News and download the results as CSV files.",
+  "action": { "default_title": "Open News2csv" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["storage", "downloads"],
+  "host_permissions": ["https://duckduckgo.com/*"]
+}
