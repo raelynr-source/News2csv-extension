@@ -94,7 +94,7 @@ The tests need [Node.js](https://nodejs.org/) 20 or newer and make no live
 requests:
 
 ```sh
-node --test test/
+node --test
 ```
 
 ## Fonts
