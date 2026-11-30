@@ -4,7 +4,7 @@ A browser extension that searches DuckDuckGo News and downloads every result in
 one CSV file. It works in Chrome, Brave, Edge and Firefox, and needs no Python
 or other setup.
 
-**[Download News2csv-extension.zip](https://github.com/raywalz/News2csv-extension/releases/latest/download/News2csv-extension.zip)**
+**[Download News2csv-extension.zip](https://github.com/raelynr-source/News2csv-extension/releases/latest/download/News2csv-extension.zip)**
 (the latest version), then follow the [install steps](#install) for your
 browser.
 
@@ -39,7 +39,7 @@ rate limiting you, add a pause between searches under **Advanced**.
 ## Install
 
 First,
-[download News2csv-extension.zip](https://github.com/raywalz/News2csv-extension/releases/latest/download/News2csv-extension.zip)
+[download News2csv-extension.zip](https://github.com/raelynr-source/News2csv-extension/releases/latest/download/News2csv-extension.zip)
 and unzip it. On a Mac, double-click it. On Windows, right-click it and select
 **Extract All**. You'll get a folder called `News2csv-extension`. Keep it
 somewhere you won't delete it, such as your Documents folder, because the

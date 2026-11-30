@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "News2csv",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Search DuckDuckGo News and download the results as a CSV file.",
   "action": { "default_title": "Open News2csv" },
   "background": {
@@ -12,7 +12,7 @@
   "host_permissions": ["https://duckduckgo.com/*"],
   "browser_specific_settings": {
     "gecko": {
-      "id": "news2csv@raywalz.github.io",
+      "id": "news2csv@raelynr-source.github.io",
       "strict_min_version": "140.0",
       "data_collection_permissions": { "required": ["none"] }
     }
